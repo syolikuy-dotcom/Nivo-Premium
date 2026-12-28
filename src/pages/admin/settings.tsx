@@ -186,7 +186,7 @@ export default function AdminSettings(props: AdminSettingsProps) {
           <Field id="tg" label="Tagline"><input id="tg" className="input" value={f.tagline} onChange={set('tagline')} maxLength={120} /></Field>
           <Field id="nt" label="Banner pengumuman" hint="Kosongkan untuk menyembunyikan."><input id="nt" className="input" value={f.notice} onChange={set('notice')} maxLength={200} /></Field>
           <Field id="lg" label="Logo (URL atau upload)"><input id="lg" className="input" value={f.logo_url} onChange={set('logo_url')} maxLength={500} /></Field>
-          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} aria-label="Upload logo" />
+          <label className="btn btn-line btn-sm file-btn">Unggah logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} aria-label="Upload logo" /></label>
         </div>
         <div className="card">
           <h2>Kontak</h2>

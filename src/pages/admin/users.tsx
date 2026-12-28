@@ -49,9 +49,10 @@ export default function AdminUsers(props: AdminUsersProps) {
     <Layout {...props} metaTitle="Admin · Pengguna" desc="Panel admin: kelola pengguna." noindex>
       <AdminTabs />
       {m && <Alert kind={m.k}>{m.t}</Alert>}
-      <div className="card" style={{ marginBottom: 12, padding: 12 }}>
-        <b>Verifikasi admin</b> <small className="muted">— dibutuhkan untuk mengubah saldo dan peran pengguna{me.twofa ? ' (password + kode 2FA)' : ' (password)'}.</small>
-        <div className="tools" style={{ marginTop: 8 }}>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <b style={{ display: 'block', marginBottom: 4 }}>Verifikasi admin</b>
+        <small className="muted">Dibutuhkan untuk mengubah saldo dan peran pengguna{me.twofa ? ' (password + kode 2FA)' : ' (password)'}.</small>
+        <div className="tools" style={{ marginTop: 12, marginBottom: 0 }}>
           <input className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value.slice(0, 128))} placeholder="Password kamu" />
           {me.twofa && <input className="input" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.slice(0, 24))} placeholder="Kode 2FA / kode pemulihan" />}
         </div>

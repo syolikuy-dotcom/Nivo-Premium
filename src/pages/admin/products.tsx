@@ -37,10 +37,10 @@ function Row({ p }: { p: AdminProductRow }) {
         </div>
         <Field id={`d${p.id}`} label="Deskripsi"><textarea className="textarea prose" id={`d${p.id}`} value={f.description} onChange={set('description')} maxLength={2000} /></Field>
         <Field id={`i${p.id}`} label="Gambar (URL https dari cdn.premku.com atau upload)" hint="Upload PNG/JPG/WebP maks 2 MB."><input className="input" id={`i${p.id}`} value={f.image_url} onChange={set('image_url')} maxLength={500} /></Field>
-        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} aria-label="Upload gambar" />
+        <label className="btn btn-line btn-sm file-btn">Unggah gambar<input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} aria-label="Upload gambar" /></label>
         <label className="chk"><input type="checkbox" checked={f.active} onChange={set('active')} />Aktif (tampil di toko)</label>
         <label className="chk"><input type="checkbox" checked={f.price_locked} onChange={set('price_locked')} />Kunci harga (tidak ikut hitung ulang markup)</label>
-        <button className="btn btn-primary btn-sm" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
+        <div style={{ marginTop: 12 }}><button className="btn btn-primary btn-sm" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button></div>
       </form>
     </details>
   );

@@ -32,9 +32,9 @@ function csp(nonce: string, secure: boolean): string {
   const d: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': ["'self'", `'nonce-${nonce}'`, ...fbScript, ...cf, ...(dev ? ["'unsafe-eval'"] : [])],
-    'style-src': ["'self'", 'https://fonts.googleapis.com', ...(dev ? ["'unsafe-inline'"] : [])],
+    'style-src': ["'self'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com', ...(dev ? ["'unsafe-inline'"] : [])],
     'style-src-attr': ["'unsafe-inline'"],
-    'font-src': ["'self'", 'https://fonts.gstatic.com'],
+    'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
     'img-src': ["'self'", 'data:', 'https://lh3.googleusercontent.com', ...config.imageHosts.map((h) => `https://${h}`)],
     'connect-src': ["'self'", ...fbConnect, ...cf, ...(dev ? ['ws:', 'wss:'] : [])],
     'frame-src': [...fbFrame, ...cf],

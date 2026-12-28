@@ -15,7 +15,7 @@ export class PremkuError extends Error {
 }
 
 type Retry = 'safe' | 'rate' | 'none';
-interface CallOpts { timeout?: number; retry?: Retry;  budget?: number;  coalesce?: string }
+interface CallOpts { timeout?: number; retry?: Retry;  budget?: number;  coalesce?: string; allowPublic?: boolean }
 
 const S = once('premku.state', () => ({
   health: new HealthTracker(),
@@ -100,7 +100,7 @@ async function loop(path: string, params: Record<string, unknown>, o: CallOpts):
 }
 
 function call(path: string, params: Record<string, unknown> = {}, o: CallOpts = {}): Promise<PremkuJson> {
-  if (!config.premku.apiKey) return Promise.reject(new PremkuError('definitive', 'PREMKU_API_KEY belum diisi'));
+  if (!config.premku.apiKey && !o.allowPublic) return Promise.reject(new PremkuError('definitive', 'PREMKU_API_KEY belum diisi'));
   return o.coalesce ? S.co.run(`${path}:${o.coalesce}`, () => loop(path, params, o)) : loop(path, params, o);
 }
 
@@ -241,7 +241,7 @@ export { parsePay, normPay, normAccounts, extractAccounts, shapeOf };
 
 const READ: CallOpts = { retry: 'safe', timeout: 12000, budget: 15000 };
 export const profile = async (): Promise<PremkuJson> => { const r = await call('profile', {}, { ...READ, coalesce: 'x' }); rememberBalance(r.data && r.data.saldo); return r; };
-export const products = () => call('products', {}, { ...READ, coalesce: 'x', timeout: 20000, budget: 25000 });
+export const products = () => call('products', {}, { ...READ, coalesce: 'x', timeout: 20000, budget: 25000, allowPublic: true });
 export const stock = async (product_id: number): Promise<PremkuJson> => {
   const hit = S.stock.get(String(product_id));
   if (hit !== undefined) return { success: true, stock: hit };

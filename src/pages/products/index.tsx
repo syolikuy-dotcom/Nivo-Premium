@@ -7,6 +7,14 @@ import type { CatalogProps } from '@/shared/types';
 
 export const getServerSideProps = ssr('catalog');
 
+const CAT_ICONS: Record<string, string> = {
+  Editing: 'fa-solid fa-pen-nib',
+  Streaming: 'fa-solid fa-play',
+  'AI & Produktivitas': 'fa-solid fa-wand-magic-sparkles',
+  Utilitas: 'fa-solid fa-shield-halved',
+  Lainnya: 'fa-solid fa-shapes',
+};
+
 export default function Catalog(props: CatalogProps) {
   const { filters: f, categories, items, total, page, pages } = props;
   const qs = (n: number, cat?: string) => {
@@ -29,17 +37,17 @@ export default function Catalog(props: CatalogProps) {
   return (
     <Layout
       {...props}
-      metaTitle="Katalog Produk Digital Premium"
-      desc={`Katalog ${props.site.name}: aplikasi premium dan akun instan dengan harga transparan. Stok diperbarui otomatis, bayar via QRIS atau saldo.`}
+      metaTitle="Pricelist & Katalog Produk"
+      desc={`Pricelist ${props.site.name}: aplikasi premium dan akun instan dengan harga transparan. Stok diperbarui otomatis, bayar via QRIS atau saldo.`}
       noindex={filtered}
       follow={filtered}
       canonical={filtered || page <= 1 ? '/products' : `/products?page=${page}`}
-      ld={[breadcrumbLd(origin, [['Beranda', '/'], ['Katalog', '/products']]), itemListLd(props.site, `Katalog ${props.site.name}`, items)]}
+      ld={[breadcrumbLd(origin, [['Beranda', '/'], ['Pricelist', '/products']]), itemListLd(props.site, `Katalog ${props.site.name}`, items)]}
     >
-      <div className="wrap" style={{ padding: '28px 24px 56px' }}>
+      <div className="wrap page-store">
         <div className="head-row">
           <div>
-            <h1>Katalog produk</h1>
+            <h1>Pricelist Produk</h1>
             <p className="muted"><span className="count-chip">{total}</span> produk tersedia untuk dipesan</p>
           </div>
           {filtered && <Link href="/products" className="btn btn-line btn-sm">Reset filter</Link>}
@@ -47,14 +55,20 @@ export default function Catalog(props: CatalogProps) {
 
         {categories.length > 0 && (
           <div className="cats" role="tablist" aria-label="Filter kategori">
-            <Link href={qs(1, '')} className={!f.category ? 'on' : ''}>Semua</Link>
+            <Link href={qs(1, '')} className={`category-btn ${!f.category ? 'active' : ''}`}>
+              <i className="fa-solid fa-layer-group" aria-hidden="true" />
+              Semua
+            </Link>
             {categories.map((c) => (
-              <Link key={c} href={qs(1, c)} className={f.category === c ? 'on' : ''}>{c}</Link>
+              <Link key={c} href={qs(1, c)} className={`category-btn ${f.category === c ? 'active' : ''}`}>
+                <i className={CAT_ICONS[c] || 'fa-solid fa-shapes'} aria-hidden="true" />
+                {c}
+              </Link>
             ))}
           </div>
         )}
 
-        <form className="card flat filters" action="/products" method="get">
+        <form className="card glass-panel filters" action="/products" method="get">
           <input className="input" name="q" defaultValue={f.q} placeholder="Cari nama produk…" maxLength={60} aria-label="Cari produk" />
           <select className="select" name="category" defaultValue={f.category} aria-label="Kategori">
             <option value="">Semua kategori</option>
@@ -74,7 +88,8 @@ export default function Catalog(props: CatalogProps) {
         {items.length ? (
           <ProductGrid items={items} />
         ) : (
-          <div className="card flat empty-rich">
+          <div className="card glass-panel empty-rich">
+            <i className="fa-solid fa-ghost" style={{ fontSize: 32, color: '#94a3b8', marginBottom: 10 }} aria-hidden="true" />
             <b>Produk tidak ditemukan</b>
             <p>Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
             <Link href="/products" className="btn btn-line">Lihat semua produk</Link>

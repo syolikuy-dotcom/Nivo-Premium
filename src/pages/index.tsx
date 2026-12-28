@@ -1,42 +1,26 @@
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
-import Icon from '@/components/Icon';
 import { ProductGrid } from '@/components/ProductCard';
 import { faqLd, organizationLd, websiteLd } from '@/shared/seo';
 import { ssr } from '@/server/ssr';
 import type { HomeProps } from '@/shared/types';
-import type { IconName } from '@/components/Icon';
 
 export const getServerSideProps = ssr('home');
 
-const CATEGORIES: { title: string; desc: string; href: string; img: string; alt: string }[] = [
-  {
-    title: 'Kreatif & Editing',
-    desc: 'Alight Motion, CapCut Pro, Canva, dan tools desain harian.',
-    href: '/products?q=edit',
-    img: '/images/cat-creative.jpg',
-    alt: 'Kategori kreatif dan editing',
-  },
-  {
-    title: 'Streaming & Hiburan',
-    desc: 'YouTube, Spotify, Disney+, dan hiburan digital favorit.',
-    href: '/products?q=stream',
-    img: '/images/cat-streaming.jpg',
-    alt: 'Kategori streaming dan hiburan',
-  },
-  {
-    title: 'AI & Produktivitas',
-    desc: 'Akses asisten AI, cloud storage, dan aplikasi kerja cepat.',
-    href: '/products?q=ai',
-    img: '/images/cat-ai.jpg',
-    alt: 'Kategori AI dan produktivitas',
-  },
-];
+const CAT_ICONS: Record<string, string> = {
+  Semua: 'fa-solid fa-layer-group',
+  Editing: 'fa-solid fa-pen-nib',
+  Streaming: 'fa-solid fa-play',
+  'AI & Produktivitas': 'fa-solid fa-wand-magic-sparkles',
+  Utilitas: 'fa-solid fa-shield-halved',
+  Lainnya: 'fa-solid fa-shapes',
+};
 
-const STEPS: [IconName, string, string][] = [
-  ['layers', 'Pilih produk', 'Cari layanan di katalog lalu tentukan jumlah pesanan.'],
-  ['wallet', 'Bayar via QRIS atau saldo', 'Scan QRIS dari e-wallet/m-banking atau gunakan saldo akun.'],
-  ['bolt', 'Terima akun otomatis', 'Detail akun langsung tampil begitu pembayaran terkonfirmasi.'],
+const STEPS: [string, string, string][] = [
+  ['fa-solid fa-layer-group', 'Pilih produk', 'Cari layanan favorit di katalog lalu tentukan jumlah pesanan.'],
+  ['fa-solid fa-qrcode', 'Bayar instan via QRIS', 'Scan QRIS dari e-wallet/m-banking atau gunakan saldo akun.'],
+  ['fa-solid fa-bolt', 'Terima akun otomatis', 'Detail akun langsung muncul di layar begitu pembayaran terkonfirmasi.'],
 ];
 
 const FAQ: [string, string][] = [
@@ -48,12 +32,29 @@ const FAQ: [string, string][] = [
 
 export default function Home(props: HomeProps) {
   const { site, stats, popular, user } = props;
+  const [cat, setCat] = useState('Semua');
+  const [q, setQ] = useState('');
   const nf = new Intl.NumberFormat('id-ID');
-  const cards: [IconName, string, string, number, string][] = [
-    ['bag', 'c-green', 'Produk terjual', stats.sold, 'dari pesanan sukses'],
-    ['receipt', 'c-blue', 'Transaksi sukses', stats.trx, 'selesai & terkirim'],
-    ['users', 'c-purple', 'Pelanggan terdaftar', stats.users, `+${nf.format(stats.today)} hari ini`],
-    ['pulse', 'c-orange', 'Aktif sekarang', stats.online, 'dalam 5 menit terakhir'],
+
+  const categories = useMemo(() => {
+    const uniq = Array.from(new Set(popular.map((p) => p.category).filter(Boolean)));
+    return ['Semua', ...uniq];
+  }, [popular]);
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return popular.filter((p) => {
+      if (cat !== 'Semua' && p.category !== cat) return false;
+      if (term && !p.name.toLowerCase().includes(term) && !p.category.toLowerCase().includes(term)) return false;
+      return true;
+    });
+  }, [popular, cat, q]);
+
+  const cards: [string, string, number, string][] = [
+    ['fa-solid fa-bag-shopping', 'Produk terjual', stats.sold, 'dari pesanan sukses'],
+    ['fa-solid fa-receipt', 'Transaksi sukses', stats.trx, 'selesai & terkirim'],
+    ['fa-solid fa-users', 'Pelanggan', stats.users, `+${nf.format(stats.today)} hari ini`],
+    ['fa-solid fa-bolt', 'Aktif sekarang', stats.online, 'dalam 5 menit terakhir'],
   ];
 
   return (
@@ -65,102 +66,124 @@ export default function Home(props: HomeProps) {
       ld={[organizationLd(site), websiteLd(site), faqLd(FAQ)]}
     >
       <div className="wrap">
-        {site.notice ? <div className="notice" style={{ marginTop: 20 }}>{site.notice}</div> : null}
-
-        <section className="hero-split">
-          <div className="hero-copy">
-            <h1>Akun digital premium, kirim instan tanpa ribet.</h1>
-            <p>
-              Aplikasi kreatif, streaming, dan AI dengan harga transparan. Bayar lewat QRIS atau saldo akun, detail langsung muncul otomatis.
-            </p>
-            <form className="searchbar" action="/products" method="get" role="search">
-              <Icon n="search" size={18} />
-              <input name="q" placeholder="Cari produk, misalnya Alight Motion atau Spotify" maxLength={60} aria-label="Cari produk" />
-              <button type="submit" className="btn btn-primary btn-sm">Cari</button>
-            </form>
-            <div className="hero-cta">
-              <Link href="/products" className="btn btn-primary btn-lg">Lihat katalog <Icon n="arrow" size={17} /></Link>
-              {!user ? (
-                <Link href="/register" className="btn btn-line btn-lg">Daftar akun</Link>
-              ) : (
-                <Link href="/dashboard" className="btn btn-line btn-lg">Buka dashboard</Link>
-              )}
-            </div>
-            <div className="hero-points">
-              <span><Icon n="shield" size={16} /> Transaksi terlindungi</span>
-              <span><Icon n="bolt" size={16} /> Proses otomatis</span>
-              <span><Icon n="clock" size={16} /> Layanan 24 jam</span>
-            </div>
+        {site.notice ? (
+          <div className="notice" style={{ marginTop: 20 }}>
+            <i className="fa-solid fa-bullhorn" style={{ marginRight: 8 }} aria-hidden="true" />
+            {site.notice}
           </div>
+        ) : null}
 
-          <div className="hero-media">
-            <img
-              src="/images/hero.jpg"
-              alt="Etalase produk digital premium Nivo"
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
+        <section className="pmk-hero">
+          <h1>
+            Beli Akun Premium <span className="grad-txt">Murah &amp; Otomatis</span>
+          </h1>
+          <p>
+            {site.tagline || 'Aplikasi streaming, editing, AI, dan produktivitas dengan harga bersahabat. Bayar QRIS instan, akun langsung terkirim 24/7.'}
+          </p>
+
+          <form className="pmk-search" action="/products" method="get" role="search">
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+            <input
+              name="q"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari produk favorit, mis. Spotify, CapCut, Netflix…"
+              maxLength={60}
+              aria-label="Cari produk"
             />
+            <button type="submit" className="btn btn-primary btn-sm">
+              Cari
+            </button>
+          </form>
+
+          <div className="hero-cta" style={{ justifyContent: 'center' }}>
+            <Link href="/products" className="btn btn-primary btn-lg">
+              <i className="fa-solid fa-tags" aria-hidden="true" />
+              Lihat Pricelist
+            </Link>
+            {!user ? (
+              <Link href="/register" className="btn btn-line btn-lg">
+                <i className="fa-solid fa-user-plus" aria-hidden="true" />
+                Daftar Gratis
+              </Link>
+            ) : (
+              <Link href="/dashboard" className="btn btn-line btn-lg">
+                <i className="fa-solid fa-layer-group" aria-hidden="true" />
+                Buka Dashboard
+              </Link>
+            )}
           </div>
         </section>
 
         <div className="strip">
-          {cards.map(([ic, c, l, v, s]) => (
-            <div className="card flat stat" key={l}>
-              <div className="lab"><span className={`chip ${c}`}><Icon n={ic} /></span>{l}</div>
+          {cards.map(([fa, l, v, s]) => (
+            <div className="card glass-panel stat" key={l}>
+              <div className="lab">
+                <span className="chip" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
+                  <i className={fa} aria-hidden="true" />
+                </span>
+                {l}
+              </div>
               <div className="v num">{nf.format(v)}</div>
               <div className="s">{s}</div>
             </div>
           ))}
         </div>
 
-        <section className="sec">
+        <section className="sec" style={{ borderTop: 0 }}>
           <div className="sec-head-row">
             <div>
-              <h2>Kategori pilihan</h2>
-              <p className="sub">Temukan kebutuhan aplikasi digital dalam satu tempat.</p>
+              <h2>Katalog Produk</h2>
+              <p className="sub">Stok dan harga diperbarui otomatis dari supplier resmi.</p>
             </div>
-            <Link href="/products" className="btn btn-line btn-sm">Semua produk</Link>
+            <Link href="/products" className="btn btn-soft btn-sm">
+              Semua produk <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            </Link>
           </div>
-          <div className="cat-grid">
-            {CATEGORIES.map((c) => (
-              <Link key={c.title} href={c.href} className="cat-card">
-                <div className="cat-media">
-                  <img src={c.img} alt={c.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                </div>
-                <div className="cat-body">
-                  <h3>{c.title}</h3>
-                  <p>{c.desc}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
 
-        <section className="sec">
-          <div className="sec-head-row">
-            <div>
-              <h2>Produk populer</h2>
-              <p className="sub">Stok dan harga disinkronkan secara otomatis.</p>
+          {categories.length > 1 && (
+            <div className="cats" role="tablist" aria-label="Filter kategori cepat">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={cat === c}
+                  className={`category-btn ${cat === c ? 'active' : ''}`}
+                  onClick={() => setCat(c)}
+                >
+                  <i className={CAT_ICONS[c] || 'fa-solid fa-shapes'} aria-hidden="true" />
+                  {c}
+                </button>
+              ))}
             </div>
-            <Link href="/products" className="btn btn-line btn-sm">Jelajahi katalog</Link>
-          </div>
-          {popular.length ? (
-            <ProductGrid items={popular} />
+          )}
+
+          {filtered.length ? (
+            <ProductGrid items={filtered} />
           ) : (
-            <div className="card empty">Produk belum tersedia. Silakan cek kembali beberapa saat lagi.</div>
+            <div className="card glass-panel empty-rich">
+              <i className="fa-solid fa-ghost" style={{ fontSize: 32, color: '#94a3b8', marginBottom: 10 }} aria-hidden="true" />
+              <b>Produk tidak ditemukan</b>
+              <p>{popular.length ? 'Coba ubah kata kunci atau pilih kategori lain.' : 'Sedang menyinkronkan katalog, silakan muat ulang sebentar lagi.'}</p>
+              <button type="button" className="btn btn-line btn-sm" onClick={() => { setCat('Semua'); setQ(''); }}>
+                Reset filter
+              </button>
+            </div>
           )}
         </section>
 
         <section className="sec">
           <div className="sec-head">
             <h2>Cara pemesanan</h2>
-            <p className="sub">Tiga langkah ringkas sampai akun siap digunakan.</p>
+            <p className="sub">Tiga langkah ringkas sampai akun siap dipakai.</p>
           </div>
           <ol className="steps">
-            {STEPS.map(([ic, t, d]) => (
+            {STEPS.map(([fa, t, d]) => (
               <li key={t}>
-                <span className="chip c-blue" style={{ marginBottom: 12 }}><Icon n={ic} /></span>
+                <span className="chip" style={{ background: '#f5f3ff', color: '#7c3aed', marginBottom: 12 }}>
+                  <i className={fa} aria-hidden="true" />
+                </span>
                 <h3>{t}</h3>
                 <p className="muted" style={{ margin: 0 }}>{d}</p>
               </li>
@@ -173,22 +196,24 @@ export default function Home(props: HomeProps) {
             <h2>Pertanyaan umum</h2>
             <p className="sub">Informasi penting seputar pembayaran, pengiriman, dan garansi.</p>
           </div>
-          {FAQ.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
+          {FAQ.map(([qq, a]) => (
+            <details key={qq}>
+              <summary>{qq}</summary>
               <p>{a}</p>
             </details>
           ))}
         </section>
 
         {!user && (
-          <section className="sec">
-            <div className="cta-band">
+          <section className="sec" style={{ borderTop: 0, paddingTop: 12 }}>
+            <div className="cta-band" style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%)', boxShadow: '0 20px 40px -12px rgba(124, 58, 237, 0.35)' }}>
               <div>
-                <h2>Mulai belanja sekarang</h2>
-                <p>Buat akun gratis untuk melacak pesanan, menyimpan saldo, dan menikmati checkout cepat via QRIS.</p>
+                <h2>Siap belanja lebih hemat?</h2>
+                <p style={{ color: '#ede9fe' }}>Buat akun gratis untuk menyimpan saldo, melacak pesanan otomatis, dan checkout QRIS hitungan detik.</p>
               </div>
-              <Link href="/register" className="btn btn-lg">Daftar gratis <Icon n="arrow" size={18} /></Link>
+              <Link href="/register" className="btn btn-lg" style={{ background: '#fff', color: '#6d28d9', boxShadow: 'none' }}>
+                Daftar gratis <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              </Link>
             </div>
           </section>
         )}

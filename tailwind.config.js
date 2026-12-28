@@ -9,15 +9,16 @@ module.exports = {
       },
       colors: {
         brand: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4ED8',
-          deep: '#1E40AF',
-          soft: '#EFF6FF',
+          DEFAULT: '#7C3AED',
+          hover: '#6D28D9',
+          deep: '#4F46E5',
+          purple: '#9333EA',
+          soft: '#F5F3FF',
         },
         canvas: '#F8FAFC',
         ink: {
           DEFAULT: '#0F172A',
-          secondary: '#475569',
+          secondary: '#334155',
           muted: '#64748B',
         },
         line: '#E2E8F0',

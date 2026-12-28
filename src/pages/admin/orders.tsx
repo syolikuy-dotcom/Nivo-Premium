@@ -6,7 +6,7 @@ import { AdminTabs } from '@/components/adminUi';
 import { Alert, Badge } from '@/components/ui';
 import type { Msg } from '@/components/ui';
 import { api } from '@/shared/api-client';
-import { rupiah, dateTime } from '@/shared/format';
+import { rupiah, dateTime, statusMeta } from '@/shared/format';
 
 import { ssr } from '@/server/ssr';
 import type { AdminOrdersProps } from '@/shared/types';
@@ -24,7 +24,7 @@ export default function AdminOrders(props: AdminOrdersProps) {
     <Layout {...props} metaTitle="Admin · Pesanan" desc="Panel admin: kelola pesanan." noindex>
       <AdminTabs />
       {m && <Alert kind={m.k}>{m.t}</Alert>}
-      <div className="tabs">{ST.map((s) => <Link key={s || 'all'} href={s ? `/admin/orders?status=${s}` : '/admin/orders'} className={status === s ? 'on' : ''}>{s || 'Semua'}</Link>)}</div>
+      <div className="tabs">{ST.map((s) => <Link key={s || 'all'} href={s ? `/admin/orders?status=${s}` : '/admin/orders'} className={status === s ? 'on' : ''}>{s ? statusMeta(s)[0] : 'Semua'}</Link>)}</div>
       <div className="card"><div className="tw"><table className="t"><thead><tr><th>Pesanan</th><th>Pembeli</th><th>Total</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
         {rows.map((o) => (
           <tr key={o.order_no}><td>{o.order_no}<br /><small className="muted">{o.product_name} × {o.qty} · {dateTime(o.created_at)}</small>{o.fail_reason ? <><br /><small className="pre">{o.fail_reason}</small></> : null}</td>

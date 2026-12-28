@@ -13,7 +13,7 @@ import { BASE_KEYWORDS, ROBOTS_INDEX, ROBOTS_NOINDEX, absolute, clip, cleanPath,
 import type { Json } from '@/shared/seo';
 import type { SessionUser, Shell, SiteInfo } from '@/shared/types';
 
-interface NavItem { href: string; label: string; icon: IconName }
+interface NavItem { href: string; label: string; icon: IconName; fa: string }
 export interface LayoutProps {
   shell?: Shell; title?: string; metaTitle?: string; desc?: string; noindex?: boolean;
   keywords?: string; canonical?: string; ogType?: 'website' | 'product'; ogImage?: string | null; ld?: Json | Json[]; follow?: boolean;
@@ -22,26 +22,26 @@ export interface LayoutProps {
 
 const FALLBACK: SiteInfo = { name: 'Nivo Premium', logo: '/icon.webp', tagline: '', notice: '', wa: '', email: '', ig: '', turnstile: '', url: '', google: false };
 const TOP_LINKS: NavItem[] = [
-  { href: '/', label: 'Beranda', icon: 'home' },
-  { href: '/products', label: 'Katalog', icon: 'grid' },
-  { href: '/am', label: 'Alight Motion', icon: 'cart' },
-  { href: '/dashboard', label: 'Dashboard', icon: 'layers' },
+  { href: '/', label: 'Beranda', icon: 'home', fa: 'fa-solid fa-house' },
+  { href: '/products', label: 'Pricelist', icon: 'grid', fa: 'fa-solid fa-tags' },
+  { href: '/am', label: 'Order AM', icon: 'cart', fa: 'fa-solid fa-wand-magic-sparkles' },
+  { href: '/dashboard', label: 'Dashboard', icon: 'layers', fa: 'fa-solid fa-layer-group' },
 ];
 const MEMBER: NavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: 'grid' },
-  { href: '/products', label: 'Katalog', icon: 'layers' },
-  { href: '/am', label: 'Alight Motion', icon: 'cart' },
-  { href: '/orders', label: 'Pesanan saya', icon: 'bag' },
-  { href: '/deposit', label: 'Deposit saldo', icon: 'wallet' },
-  { href: '/account', label: 'Akun saya', icon: 'user' },
+  { href: '/dashboard', label: 'Dashboard', icon: 'grid', fa: 'fa-solid fa-layer-group' },
+  { href: '/products', label: 'Katalog', icon: 'layers', fa: 'fa-solid fa-tags' },
+  { href: '/am', label: 'Alight Motion', icon: 'cart', fa: 'fa-solid fa-wand-magic-sparkles' },
+  { href: '/orders', label: 'Pesanan saya', icon: 'bag', fa: 'fa-solid fa-receipt' },
+  { href: '/deposit', label: 'Deposit saldo', icon: 'wallet', fa: 'fa-solid fa-wallet' },
+  { href: '/account', label: 'Akun saya', icon: 'user', fa: 'fa-solid fa-user' },
 ];
-const MEMBER_MORE: NavItem[] = [{ href: '/', label: 'Lihat toko', icon: 'home' }];
+const MEMBER_MORE: NavItem[] = [{ href: '/', label: 'Lihat toko', icon: 'home', fa: 'fa-solid fa-store' }];
 const ADMIN: NavItem[] = [
-  { href: '/admin', label: 'Ringkasan', icon: 'shield' },
-  { href: '/admin/products', label: 'Produk', icon: 'box' },
-  { href: '/admin/orders', label: 'Pesanan', icon: 'receipt' },
-  { href: '/admin/users', label: 'Pengguna', icon: 'users' },
-  { href: '/admin/settings', label: 'Pengaturan', icon: 'settings' },
+  { href: '/admin', label: 'Ringkasan', icon: 'shield', fa: 'fa-solid fa-shield-halved' },
+  { href: '/admin/products', label: 'Produk', icon: 'box', fa: 'fa-solid fa-box' },
+  { href: '/admin/orders', label: 'Pesanan', icon: 'receipt', fa: 'fa-solid fa-receipt' },
+  { href: '/admin/users', label: 'Pengguna', icon: 'users', fa: 'fa-solid fa-users' },
+  { href: '/admin/settings', label: 'Pengaturan', icon: 'settings', fa: 'fa-solid fa-gear' },
 ];
 
 const Logo = ({ site, cls = '' }: { site: SiteInfo; cls?: string }) => (
@@ -52,8 +52,8 @@ const Logo = ({ site, cls = '' }: { site: SiteInfo; cls?: string }) => (
 
 const Brand = ({ site }: { site: SiteInfo }) => (
   <Link href="/" className="brand">
-    <Logo site={site} />
-    <span>{site.name}</span>
+    <span className="logo-box"><Logo site={site} /></span>
+    <span className="brand-name">{site.name}</span>
   </Link>
 );
 
@@ -61,21 +61,24 @@ function Footer({ site }: { site: SiteInfo }) {
   const wa = /^\d{8,16}$/.test(site.wa || '') ? `https://wa.me/${site.wa}` : null;
   const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(site.email || '') ? `mailto:${site.email}` : null;
   const ig = /^[A-Za-z0-9._]{1,30}$/.test(site.ig || '') ? `https://instagram.com/${site.ig}` : null;
-  const links: { href: string | null; label: string; icon: IconName; ext?: boolean }[] = [
-    { href: wa, label: 'WhatsApp', icon: 'whatsapp', ext: true },
-    { href: mail, label: 'Email', icon: 'gmail' },
-    { href: ig, label: 'Instagram', icon: 'instagram', ext: true },
+  const links: { href: string | null; label: string; fa: string; cls: string; ext?: boolean }[] = [
+    { href: wa, label: 'WhatsApp', fa: 'fa-brands fa-whatsapp', cls: 'wa', ext: true },
+    { href: ig, label: 'Instagram', fa: 'fa-brands fa-instagram', cls: 'ig', ext: true },
+    { href: mail, label: 'Email', fa: 'fa-solid fa-envelope', cls: 'em' },
   ];
   return (
-    <footer className="foot">
+    <footer className="foot glass-panel footer-animate">
       <div className="wrap foot-in">
-        <Link href="/" className="foot-brand"><Logo site={site} /><span>{site.name}</span></Link>
+        <Link href="/" className="foot-brand">
+          <span className="logo-box"><Logo site={site} /></span>
+          <span className="brand-name">{site.name}</span>
+        </Link>
         <div className="foot-links">
           {links.map((l) => (l.href
-            ? <a key={l.label} className="foot-ic" href={l.href} aria-label={l.label} title={l.label} {...(l.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon n={l.icon} size={18} /></a>
-            : <span key={l.label} className="foot-ic off" role="img" aria-label={`${l.label} belum diatur`} title={`${l.label} belum diatur`}><Icon n={l.icon} size={18} /></span>))}
+            ? <a key={l.label} className={`foot-ic ${l.cls}`} href={l.href} aria-label={l.label} title={l.label} {...(l.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><i className={l.fa} aria-hidden="true" /></a>
+            : <span key={l.label} className={`foot-ic off ${l.cls}`} role="img" aria-label={`${l.label} belum diatur`} title={`${l.label} belum diatur`}><i className={l.fa} aria-hidden="true" /></span>))}
         </div>
-        <span>© {new Date().getFullYear()} {site.name}.</span>
+        <span>© {new Date().getFullYear()} {site.name}. Semua hak dilindungi.</span>
       </div>
     </footer>
   );
@@ -132,7 +135,12 @@ export default function Layout({ shell = 'store', title, metaTitle, desc, noinde
   const image = absolute(origin, ogImage) || (origin ? `${origin}/icon-512.png` : '/icon-512.png');
   const robots = indexable ? ROBOTS_INDEX : follow ? 'noindex,follow' : ROBOTS_NOINDEX;
   const lds = ld ? ([] as Json[]).concat(ld) : [];
-  const navLink = (l: NavItem) => <Link key={l.href} href={l.href} className={cn('nl', on(l.href) && 'on')}><Icon n={l.icon} />{l.label}</Link>;
+  const navLink = (l: NavItem) => (
+    <Link key={l.href} href={l.href} className={cn('nl', on(l.href) && 'on')}>
+      <i className={l.fa} style={{ width: 18, textAlign: 'center' }} aria-hidden="true" />
+      {l.label}
+    </Link>
+  );
 
   const drawer = (
     <>
@@ -152,11 +160,11 @@ export default function Layout({ shell = 'store', title, metaTitle, desc, noinde
           {user ? (
             <>
               <b>{user.name}</b><span>@{user.username}</span>
-              <button className="btn btn-line btn-sm btn-block" onClick={logout} disabled={busy}><Icon n="logout" size={16} />Keluar</button>
+              <button className="btn btn-line btn-sm btn-block" onClick={logout} disabled={busy}><i className="fa-solid fa-right-from-bracket" aria-hidden="true" />Keluar</button>
             </>
           ) : (
             <div className="stack">
-              <Link href="/login" className="btn btn-primary btn-block">Masuk</Link>
+              <Link href="/login" className="btn btn-primary btn-block"><i className="fa-solid fa-right-to-bracket" aria-hidden="true" />Masuk</Link>
               <Link href="/register" className="btn btn-line btn-block">Daftar akun</Link>
             </div>
           )}
@@ -182,8 +190,8 @@ export default function Layout({ shell = 'store', title, metaTitle, desc, noinde
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="format-detection" content="telephone=no" />
-        <meta name="theme-color" content="#2563eb" />
-        <meta name="msapplication-TileColor" content="#2563eb" />
+        <meta name="theme-color" content="#7c3aed" />
+        <meta name="msapplication-TileColor" content="#7c3aed" />
         <meta name="language" content="id" />
         <meta httpEquiv="content-language" content="id" />
         <meta name="geo.region" content="ID" />
@@ -213,11 +221,18 @@ export default function Layout({ shell = 'store', title, metaTitle, desc, noinde
         <link rel="manifest" href="/manifest.webmanifest" />
         {lds.length ? <script key="ld-json" type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(lds.length === 1 ? lds[0] : lds) }} /> : null}
       </Head>
+
+      <div className="blob-bg" aria-hidden="true">
+        <div className="blob blob-1" />
+        <div className="blob blob-2" />
+        <div className="blob blob-3" />
+      </div>
+
       <a className="skip" href="#main">Lewati ke konten utama</a>
       {drawer}
       {isApp ? (
-        <div className="appmain">
-          <div className="appbar">
+        <div className="appmain site-layer">
+          <div className="appbar glass-panel">
             <button className="icon-btn" data-nav-toggle onClick={() => setOpen(true)} aria-label="Buka menu"><Icon n="menu" size={24} /></button>
             <h2>{title}</h2>
             <Link href="/deposit" className="bal">{rupiah(user.balance)}</Link>
@@ -227,28 +242,37 @@ export default function Layout({ shell = 'store', title, metaTitle, desc, noinde
           <Footer site={site} />
         </div>
       ) : (
-        <>
+        <div className="site-layer">
           <header className="top">
             <div className="wrap top-in">
               <Brand site={site} />
               <nav className="top-nav" aria-label="Navigasi utama">
                 {TOP_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className={cn(on(l.href) && 'on')}>{l.label}</Link>
+                  <Link key={l.href} href={l.href} className={cn(on(l.href) && 'on')}>
+                    <i className={l.fa} aria-hidden="true" />
+                    {l.label}
+                  </Link>
                 ))}
               </nav>
               <div className="top-act">
                 {user ? (
-                  <button className="btn btn-line btn-sm" onClick={logout} disabled={busy}>Keluar</button>
+                  <button className="btn btn-line btn-sm" onClick={logout} disabled={busy}>
+                    <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
+                    Keluar
+                  </button>
                 ) : (
-                  <Link href="/login" className="btn btn-primary btn-sm">Masuk</Link>
+                  <Link href="/login" className="btn btn-primary btn-sm">
+                    <i className="fa-solid fa-right-to-bracket" aria-hidden="true" />
+                    Masuk
+                  </Link>
                 )}
               </div>
-              <button className="icon-btn burger" onClick={() => setOpen(true)} aria-label="Buka menu"><Icon n="menu" size={24} /></button>
+              <button className="icon-btn burger" onClick={() => setOpen(true)} aria-label="Buka menu"><i className="fa-solid fa-bars" style={{ fontSize: 18 }} aria-hidden="true" /></button>
             </div>
           </header>
-          <main id="main" tabIndex={-1}>{children}</main>
+          <main id="main" tabIndex={-1} style={{ flex: '1 0 auto' }}>{children}</main>
           <Footer site={site} />
-        </>
+        </div>
       )}
     </>
   );

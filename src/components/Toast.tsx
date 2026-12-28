@@ -65,17 +65,16 @@ export default function Toast() {
           <motion.div
             key={item.k} role="status" layout={false}
             initial={enter} animate={shown} exit={leave}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
-            className="flex w-auto min-w-[236px] max-w-[min(340px,calc(100vw-24px))] items-center gap-2.5 rounded-[18px] border border-[#e3e9f6] bg-white/95 py-1.5 pl-1.5 pr-4 shadow-[0_10px_30px_-14px_rgba(37,99,235,.35)]"
+            className="flex w-auto min-w-[236px] max-w-[min(320px,calc(100vw-24px))] items-center gap-3 rounded-xl border border-slate-200 bg-white py-2.5 pl-2.5 pr-4 shadow-[0_10px_24px_-14px_rgba(15,23,42,0.18)]"
           >
-            <span aria-hidden="true" className="relative grid h-10 w-10 flex-none place-items-center rounded-full bg-[#eef1f6]">
-              <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white"><UserIcon size={17} /></span>
-              <span aria-hidden="true" className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-[#22c55e] ring-2 ring-white" />
+            <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-slate-100 text-slate-700">
+              <UserIcon size={17} />
             </span>
             <span className="min-w-0 flex-1">
-              <Fit max={10} min={9} dep={item.k} className="font-bold uppercase leading-[1.25] tracking-[.07em] text-[#64708d]">{item.who} <span aria-hidden="true">•</span> {ago(item.at)}</Fit>
-              <Fit max={12.5} min={10.5} dep={item.k} className="font-medium leading-[1.35] text-ink-2">Membeli <b className="font-extrabold text-ink">{item.product}</b></Fit>
+              <Fit max={11} min={9.5} dep={item.k} className="font-semibold leading-[1.3] text-slate-500">{item.who} · {ago(item.at)}</Fit>
+              <Fit max={12.5} min={10.5} dep={item.k} className="font-medium leading-[1.35] text-slate-700">Membeli <b className="font-bold text-slate-900">{item.product}</b></Fit>
             </span>
           </motion.div>
         )}

@@ -6,19 +6,22 @@ import type { ProductPub } from '@/shared/types';
 
 export function ProductCard({ p }: { p: ProductPub }) {
   return (
-    <Link href={`/products/${p.slug}`} className="card pcard">
+    <Link href={`/products/${p.slug}`} className="product-card pcard">
       <div className="pcard-media">
         <ProductImg src={p.image} name={p.name} logoFit />
       </div>
       <div className="pbody">
         <span className="cat">
-          {p.category} · {p.available ? `Stok ${p.stock}` : 'Habis'}
+          <span>{p.category}</span>
+          <span className={cn('pcard-stock', p.available ? 'ok' : 'out')}>
+            {p.available ? `Ready · ${p.stock}` : 'Habis'}
+          </span>
         </span>
         <span className="nm">{p.name}</span>
         <div className="pr">
           <b>{rupiah(p.price)}</b>
-          <span className={cn('pcard-stock', p.available ? 'ok' : 'out')}>
-            {p.available ? 'Tersedia' : 'Kosong'}
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>
+            Beli <i className="fa-solid fa-arrow-right" style={{ fontSize: 11, marginLeft: 2 }} aria-hidden="true" />
           </span>
         </div>
       </div>

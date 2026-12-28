@@ -35,7 +35,7 @@ export default function Checkout(props: CheckoutProps) {
   };
   return (
     <Layout {...props} metaTitle="Checkout" desc="Selesaikan pembayaran pesanan kamu." noindex>
-      <div className="wrap sec">
+      <div className="wrap page-store" style={{ maxWidth: 720 }}>
         <h1>Checkout</h1>
         <div className="card">
           <h2>Ringkasan pesanan</h2>

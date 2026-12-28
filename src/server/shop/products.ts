@@ -49,10 +49,19 @@ function sync(): Promise<{ count: number }> {
       } else {
         const name = String(p.name).slice(0, 160); const base = slugify(name);
         const img = imageSafe(p.image);
+        const cat = /spotify|netflix|viu|wetv|iqiyi|prime|vidio|youtube|disney|hbo|drama|music|tv/i.test(name)
+          ? 'Streaming'
+          : /canva|capcut|alight|adobe|figma|edit|design|lightroom|picsart|meitu|wink/i.test(name)
+            ? 'Editing'
+            : /gpt|ai|claude|gemini|perplexity|marsx|cursor|copilot|midjourney/i.test(name)
+              ? 'AI & Produktivitas'
+              : /vpn|hma|nord|surf|express|antivirus|cloud|drive|office/i.test(name)
+                ? 'Utilitas'
+                : 'Lainnya';
         for (const slug of [base, `${base}-${pid}`]) {
           try {
-            const ins = await db.query('INSERT INTO products (slug, premku_id, name, description, image_url, cost, price, stock, stock_synced_at) VALUES (?,?,?,?,?,?,?,?,?)',
-              [slug, pid, name, p.description ? String(p.description).slice(0, 2000) : null, img, cost, price, stock, now]);
+            const ins = await db.query('INSERT INTO products (slug, premku_id, name, category, description, image_url, cost, price, stock, stock_synced_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+              [slug, pid, name, cat, p.description ? String(p.description).slice(0, 2000) : null, img, cost, price, stock, now]);
             known.set(pid, { id: Number(ins.insertId), premku_id: pid, cost, stock, price, price_locked: 0 });
             break;
           } catch (e) { if (!isDup(e, 'uq_products_slug')) throw e; }
@@ -67,7 +76,6 @@ function sync(): Promise<{ count: number }> {
   return st.inflight;
 }
 async function ensureFresh() {
-  if (!config.premku.apiKey) return;
   if (Date.now() - st.lastSync < 45000) return;
   const any = await db.one('SELECT id FROM products LIMIT 1');
   const p = sync().catch((e) => { log.warn('sinkron produk gagal', { msg: e.message }); st.lastSync = Date.now() - 30000; });

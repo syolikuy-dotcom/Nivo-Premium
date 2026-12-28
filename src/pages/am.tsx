@@ -101,7 +101,7 @@ export default function AM(props: AmProps) {
       {tab === 'single' && (
         <>
           <form className="card" onSubmit={single}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h2>Eceran</h2><span className="badge b-mute">{rupiah(price)}</span></div>
+            <div className="ch"><h2>Eceran</h2><b className="num">{rupiah(price)}</b></div>
             <p className="muted">Kirim link premium ke email milik kamu, lalu verifikasi dengan link dari email.</p>
             <Field id="em" label="Alamat email"><input id="em" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="kamu@gmail.com" maxLength={190} required /></Field>
             <button className="btn btn-primary btn-block" disabled={busy === 's' || short(price)}><Icon n="mail" size={16} />{busy === 's' ? 'Memproses…' : 'Kirim link premium'}</button>
@@ -122,7 +122,7 @@ export default function AM(props: AmProps) {
 
       {tab === 'bulk' && (
         <form className="card" onSubmit={doBulk}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h2>Bulk Gen</h2><span className="badge b-mute">{rupiah(price)} / akun</span></div>
+          <div className="ch"><h2>Bulk Gen</h2><b className="num">{rupiah(price)} / akun</b></div>
           <p className="muted">Buat beberapa akun sekaligus (1–200). Hasil langsung tampil dan tersimpan di Riwayat.</p>
           <Field id="q" label="Jumlah akun"><Qty value={qty} min={1} max={200} onChange={setQty} /></Field>
           <div className="sum total"><span>Total</span><span>{rupiah(price * qty)}</span></div>
