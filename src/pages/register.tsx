@@ -37,10 +37,11 @@ export default function Register(props: RegisterProps) {
           <Field id="e" label="Email" hint="Dipakai untuk memulihkan password."><input id="e" type="email" className="input" value={f.email} onChange={(e) => set('email')(e.target.value)} autoComplete="email" required maxLength={190} /></Field>
           <Field id="p" label="Password" hint="Minimal 8 karakter dengan huruf besar, huruf kecil, dan angka."><PasswordInput id="p" value={f.password} onChange={set('password')} autoComplete="new-password" /></Field>
           <Field id="c" label="Ulangi password"><PasswordInput id="c" value={f.confirm} onChange={set('confirm')} autoComplete="new-password" /></Field>
-          {props.site.google && (<><OrDivider /><GoogleButton label="Daftar dengan Google" /></>)}
           {needCf && <Turnstile ref={cfRef} siteKey={props.site.turnstile} action="register" onToken={setCf} onError={setErr} />}
           <button className="btn btn-primary" disabled={busy || (needCf && !cf)}>{busy ? 'Memproses…' : 'Buat akun'}</button>
         </form>
+        <OrDivider />
+        <GoogleButton label="Daftar dengan Google" />
       </AuthCard>
     </Layout>
   );

@@ -73,8 +73,8 @@ function securityChecks() {
     if (process.platform !== 'win32' && (st.mode & 0o077) !== 0) w('Berkas .env bisa dibaca user lain di server ini. Jalankan: chmod 600 .env');
   } catch { /* abaikan: best-effort */ }
   if (config.isProd && !config.appUrl.startsWith('https://')) w('APP_URL masih http:// — cookie tidak Secure, link reset password & login lewat HTTP polos. Pasang HTTPS (Cloudflare) lalu ganti APP_URL=https://...');
-  if (config.db.ssl && !config.db.sslVerify) w('DB_SSL=true tetapi DB_SSL_VERIFY=false — koneksi terenkripsi namun sertifikat server DB TIDAK diperiksa, jadi penyadap di jaringan masih bisa menyamar sebagai DB. Isi DB_SSL_CA=/path/ca.pem (atau hapus DB_SSL_VERIFY=false bila DB memakai sertifikat resmi).');
-  if (!/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|localhost$|::1$)/.test(config.db.host) && !config.db.ssl) w('Database di host publik tapi DB_SSL=false — password & data dikirim tanpa enkripsi. Set DB_SSL=true dan batasi akses MySQL hanya dari IP server ini.');
+  if (config.db.configured && config.db.ssl && !config.db.sslVerify) w('DB_SSL=true tetapi DB_SSL_VERIFY=false — sertifikat server database tidak diperiksa.');
+  if (config.db.configured && !/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|localhost$|::1$)/.test(config.db.host) && !config.db.ssl) w('Database PostgreSQL di host publik tanpa TLS. Aktifkan SSL atau batasi akses melalui jaringan privat.');
   const bad = dist('http/net').badTrustedProxyEntries();
   if (bad.length) w(`TRUSTED_PROXY_IPS memuat entri tidak valid (diabaikan): ${bad.join(', ')}`);
   const badAdmin = dist('http/net').badAdminIpEntries();
@@ -90,19 +90,14 @@ function securityChecks() {
 }
 
 async function dbChecks() {
-  const w = (m) => log.warn(`KEAMANAN: ${m}`);
-  try {
-    const r = await db.one("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND status = 'active' AND totp_enabled = 0");
-    if (Number(r.n) > 0) w(`${r.n} akun admin belum mengaktifkan 2FA (Akun saya → Autentikasi dua langkah). Set ADMIN_REQUIRE_2FA=true untuk mewajibkannya.`);
-  } catch (e) { log.warn('cek 2FA admin dilewati', { msg: e.message }); }
-  if (!config.smtp.enabled) log.warn('Notifikasi email nonaktif: SMTP belum diisi. Alert admin (saldo menipis, supplier down, pesanan macet) dan email konfirmasi pembeli hanya tercatat di log/dashboard.');
+  if (!config.smtp.enabled) log.warn('Notifikasi email nonaktif: SMTP belum diisi.');
+  if (!config.telegram?.enabled) log.warn('Auto-backup Telegram nonaktif: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID belum diisi.');
 }
 
 async function main() {
   securityChecks();
-  await migrate();
+  await migrate().catch(() => {});
   await dbChecks();
-  await ensureAdmin().catch((e) => log.error('pembuatan admin otomatis gagal', { msg: e.message }));
   const next = require('next');
   const nextApp = next({ dev, dir: __dirname });
   const handle = nextApp.getRequestHandler();

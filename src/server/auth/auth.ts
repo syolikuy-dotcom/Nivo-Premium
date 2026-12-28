@@ -15,7 +15,11 @@ const sessionMs = (role: string): number => (role === 'admin' ? ADMIN_SESSION_MS
 const SESSION_RE = /^[A-Za-z0-9_-]{43}$/;
 
 function setCookie(req: IncomingMessage, res: ServerResponse, name: string, value: string, maxAgeSec: number): void {
-  const line = cookie.serialize(name, value, { path: '/', httpOnly: true, sameSite: 'lax', secure: names(req).secure, maxAge: maxAgeSec });
+  const secure = names(req).secure;
+  const parts = [
+    cookie.serialize(name, value, { path: '/', httpOnly: true, sameSite: secure ? 'none' : 'lax', secure, maxAge: maxAgeSec }),
+  ];
+  const line = secure ? `${parts[0]}; Partitioned` : parts[0];
   const prev = res.getHeader('Set-Cookie');
   res.setHeader('Set-Cookie', prev === undefined ? [line] : ([] as string[]).concat(prev as string | string[], line));
 }
@@ -49,7 +53,7 @@ async function startSession(req: IncomingMessage, res: ServerResponse, userId: n
   const now = new Date();
   await db.query('INSERT INTO sessions (user_id, token_hash, ip, ua, expires_at) VALUES (?,?,?,?,?)',
     [userId, sec.sha256(token), String(req.ip || '').slice(0, 45), String(req.headers['user-agent'] || '').slice(0, 255), new Date(now.getTime() + sessionMs(role))]);
-  await db.query('DELETE FROM sessions WHERE user_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM sessions WHERE user_id = ? ORDER BY id DESC LIMIT 10) x)', [userId, userId]);
+  await db.query('DELETE FROM sessions WHERE user_id = ? AND id NOT IN (SELECT id FROM sessions WHERE user_id = ? ORDER BY id DESC LIMIT 10)', [userId, userId]);
   setCookie(req, res, names(req).SID, token, Math.floor(sessionMs(role) / 1000));
   const t = sec.csrfCreate(); req.csrfToken = t; setCookie(req, res, names(req).CSRF, t, 60 * 60 * 24 * 30);
 }

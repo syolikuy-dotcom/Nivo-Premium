@@ -278,7 +278,7 @@ async function listPage(userId: number, { status = '', q = '', page = 1, limit =
   const where = ['user_id = ?']; const args: unknown[] = [userId];
   if (STATUS_SET.has(status)) { where.push('status = ?'); args.push(status); }
   const term = q.trim().slice(0, 60);
-  if (term) { const like = `%${sec.escapeLike(term)}%`; where.push('(order_no LIKE ? OR product_name LIKE ?)'); args.push(like, like); }
+  if (term) { const like = `%${sec.escapeLike(term)}%`; where.push('(order_no ILIKE ? OR product_name ILIKE ?)'); args.push(like, like); }
   const w = where.join(' AND ');
   const per = Math.min(50, Math.max(1, limit | 0));
   const [cnt, grp] = await Promise.all([
@@ -306,7 +306,7 @@ async function exportTxt(user: SessionUser, orderNo: string): Promise<{ filename
 async function sweep() {
   for (const r of await db.query("SELECT id FROM orders WHERE status='pending' AND pay_method='qris' ORDER BY last_check_at, id LIMIT 40"))
     await reconcile(r.id).catch((e) => log.error('sweep pending gagal', { id: r.id, msg: e.message }));
-  for (const r of await db.query("SELECT id FROM orders WHERE status IN ('paid','processing') AND (last_check_at IS NULL OR last_check_at < IF(attempts < ?, ?, ?)) ORDER BY id LIMIT 40", [MAX_ATTEMPTS, new Date(Date.now() - 20e3), new Date(Date.now() - SLOW_MS)]))
+  for (const r of await db.query("SELECT id FROM orders WHERE status IN ('paid','processing') AND (last_check_at IS NULL OR last_check_at < CASE WHEN attempts < ? THEN ? ELSE ? END) ORDER BY id LIMIT 40", [MAX_ATTEMPTS, new Date(Date.now() - 20e3), new Date(Date.now() - SLOW_MS)]))
     await reconcile(r.id).catch((e) => log.error('sweep proses gagal', { id: r.id, msg: e.message }));
 }
 async function adminRetry(orderNo: string): Promise<Row> {

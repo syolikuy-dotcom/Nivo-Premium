@@ -81,4 +81,16 @@ export type AdminHomeProps = AuthedProps<{ revenue: number; ok: number; inflight
 export type AdminProductsProps = AuthedProps<{ q: string; rows: AdminProductRow[] }>;
 export type AdminUsersProps = AuthedProps<{ q: string; rows: AdminUserRow[] }>;
 export type AdminOrdersProps = AuthedProps<{ status: string; rows: AdminOrderRow[] }>;
-export type AdminSettingsProps = AuthedProps<{ s: SiteSettings }>;
+export interface BackupLogItem {
+  id: number;
+  status: string;
+  filename: string;
+  rowCount: number;
+  byteSize: number;
+  checksum: string | null;
+  encrypted: boolean;
+  errorMsg: string | null;
+  trigger: string;
+  createdAt: string;
+}
+export type AdminSettingsProps = AuthedProps<{ s: SiteSettings; telegram?: { configured: boolean; intervalHours: number; logs: BackupLogItem[] } }>;

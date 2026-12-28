@@ -1,11 +1,27 @@
+/** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/**/*.{ts,tsx}'],
-  corePlugins: { preflight: false },
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      colors: { ink: '#0b1220', 'ink-2': '#2d3a57', mute: '#5d6a88', line: '#e3e9f6', soft: '#eef3fd', brand: { DEFAULT: '#2563eb', 2: '#1d4ed8', 3: '#173fae', bg: '#e6eeff' } },
-      fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'] },
-      borderRadius: { card: '24px' },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
+      },
+      colors: {
+        brand: {
+          DEFAULT: '#2563EB',
+          hover: '#1D4ED8',
+          deep: '#1E40AF',
+          soft: '#EFF6FF',
+        },
+        canvas: '#F8FAFC',
+        ink: {
+          DEFAULT: '#0F172A',
+          secondary: '#475569',
+          muted: '#64748B',
+        },
+        line: '#E2E8F0',
+      },
     },
   },
   plugins: [],

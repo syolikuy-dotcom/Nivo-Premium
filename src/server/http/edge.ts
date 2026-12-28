@@ -16,29 +16,30 @@ const BASE_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-DNS-Prefetch-Control': 'off',
   'X-Download-Options': 'noopen',
-  'X-Frame-Options': 'DENY',
   'X-Permitted-Cross-Domain-Policies': 'none',
   'X-XSS-Protection': '0',
   'Origin-Agent-Cluster': '?1',
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'cross-origin',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
 };
 
 function csp(nonce: string, secure: boolean): string {
   const cf = config.turnstile.enabled ? ['https://challenges.cloudflare.com'] : [];
+  const fbScript = ['https://apis.google.com', 'https://www.gstatic.com'];
+  const fbConnect = ['https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://*.firebaseio.com', 'https://*.googleapis.com'];
+  const fbFrame = ['https://*.firebaseapp.com', 'https://accounts.google.com'];
   const d: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", `'nonce-${nonce}'`, ...cf, ...(dev ? ["'unsafe-eval'"] : [])],
+    'script-src': ["'self'", `'nonce-${nonce}'`, ...fbScript, ...cf, ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", 'https://fonts.googleapis.com', ...(dev ? ["'unsafe-inline'"] : [])],
     'style-src-attr': ["'unsafe-inline'"],
     'font-src': ["'self'", 'https://fonts.gstatic.com'],
-    'img-src': ["'self'", 'data:', ...config.imageHosts.map((h) => `https://${h}`)],
-    'connect-src': ["'self'", ...cf, ...(dev ? ['ws:', 'wss:'] : [])],
-    'frame-src': cf.length ? cf : ["'none'"],
+    'img-src': ["'self'", 'data:', 'https://lh3.googleusercontent.com', ...config.imageHosts.map((h) => `https://${h}`)],
+    'connect-src': ["'self'", ...fbConnect, ...cf, ...(dev ? ['ws:', 'wss:'] : [])],
+    'frame-src': [...fbFrame, ...cf],
     'manifest-src': ["'self'"], 'worker-src': ["'self'"],
-    'object-src': ["'none'"], 'base-uri': ["'self'"], 'form-action': ["'self'"], 'frame-ancestors': ["'none'"],
+    'object-src': ["'none'"], 'base-uri': ["'self'"], 'form-action': ["'self'"], 'frame-ancestors': ['*'],
   };
   const out = Object.entries(d).map(([k, v]) => `${k} ${v.join(' ')}`);
   if (secure) out.push('upgrade-insecure-requests');
@@ -52,8 +53,8 @@ function canonPath(url: string | undefined): string | null {
   return p.startsWith('/') ? p : `/${p}`;
 }
 
-const SENSITIVE_PATH_RE = /^\/(?:node_modules|dist|src|scripts|tests)(?:\/|$)|(?:^|\/)\.(?!well-known(?:\/|$))[^/]+/i;
-const isSensitivePath = (p: string): boolean => SENSITIVE_PATH_RE.test(p);
+const SENSITIVE_PATH_RE = /^\/(?:node_modules|dist|src|scripts|tests|drizzle)(?:\/|$)|(?:^|\/)\.(?!well-known(?:\/|$))[^/]+|\.(?:sql|bak|log|pem|key|crt|env|map|ts|tsx)$/i;
+const isSensitivePath = (p: string): boolean => SENSITIVE_PATH_RE.test(p) || /^\/firebase-applet-config\.json$/i.test(p);
 
 function plain(res: ServerResponse, status: number, text: string, extra?: Record<string, string>): void {
   if (res.headersSent) { try { res.end(); } catch { /* abaikan: best-effort */ } return; }

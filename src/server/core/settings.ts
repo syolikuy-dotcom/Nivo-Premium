@@ -36,7 +36,7 @@ async function get(force = false): Promise<SiteSettings> {
 async function set(obj: Partial<SiteSettings>): Promise<SiteSettings> {
   const entries = Object.entries(obj).filter(([k]) => k in DEFAULTS);
   // Satu transaksi: gagal di tengah tidak meninggalkan pengaturan setengah tersimpan (mis. min_deposit baru dengan max_deposit lama).
-  if (entries.length) await db.tx(async (t) => { for (const [k, v] of entries) await t.query('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [k, String(v)]); });
+  if (entries.length) await db.tx(async (t) => { for (const [k, v] of entries) await t.query('INSERT INTO settings (k, v, updated_at) VALUES (?, ?, NOW()) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, updated_at = NOW()', [k, String(v)]); });
   return get(true);
 }
 const BRAND_ICON = '/icon.webp';

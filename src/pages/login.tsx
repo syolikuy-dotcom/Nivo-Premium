@@ -64,7 +64,8 @@ export default function Login(props: LoginProps) {
           {needCf && <Turnstile ref={cfRef} siteKey={props.site.turnstile} action="login" onToken={setCf} onError={setErr} />}
           <button className="btn btn-primary" disabled={busy || (needCf && !cf)}>{busy ? 'Memproses…' : 'Masuk'}</button>
         </form>
-        {props.site.google && (<><OrDivider /><GoogleButton label="Masuk dengan Google" next={props.next ? safeNext(props.next) : ''} /></>)}
+        <OrDivider />
+        <GoogleButton label="Masuk dengan Google" next={props.next ? safeNext(props.next) : ''} />
       </AuthCard>
     </Layout>
   );

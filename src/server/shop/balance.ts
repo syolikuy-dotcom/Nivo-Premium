@@ -1,5 +1,5 @@
 import type { Executor } from '../core/db';
-import { AppError } from '../core/errors';
+import { AppError, isDup } from '../core/errors';
 
 export interface LedgerEntry { userId: number; amount: number; type: string; refType: string; refId: string | number; note?: string | null }
 async function apply(t: Executor, { userId, amount, type, refType, refId, note }: LedgerEntry): Promise<{ applied: boolean; balance: number }> {
@@ -11,7 +11,7 @@ async function apply(t: Executor, { userId, amount, type, refType, refId, note }
     await t.query('INSERT INTO ledger (user_id, type, amount, balance_after, ref_type, ref_id, note) VALUES (?,?,?,?,?,?,?)',
       [userId, type, amount, after, refType, String(refId), note ? String(note).slice(0, 160) : null]);
   } catch (e) {
-    if (e && e.code === 'ER_DUP_ENTRY') return { applied: false, balance: Number(u.balance) };
+    if (isDup(e)) return { applied: false, balance: Number(u.balance) };
     throw e;
   }
   await t.query('UPDATE users SET balance = ? WHERE id = ?', [after, userId]);

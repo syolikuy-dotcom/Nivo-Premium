@@ -9,13 +9,20 @@ export default class AppDocument extends Document<{ nonce: string }> {
   }
   render() {
     const { nonce } = this.props;
-    const shell = this.props.__NEXT_DATA__ && this.props.__NEXT_DATA__.props && this.props.__NEXT_DATA__.props.pageProps && this.props.__NEXT_DATA__.props.pageProps.shell;
+    const shell =
+      this.props.__NEXT_DATA__ &&
+      this.props.__NEXT_DATA__.props &&
+      this.props.__NEXT_DATA__.props.pageProps &&
+      this.props.__NEXT_DATA__.props.pageProps.shell;
     return (
       <Html lang="id">
         <Head nonce={nonce}>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          />
         </Head>
         <body className={shell === 'app' ? 'app' : undefined}>
           <Main />

@@ -4,6 +4,7 @@
     "lib": ["es2022"],
     "module": "commonjs",
     "moduleResolution": "node",
+    "resolveJsonModule": true,
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,
@@ -16,6 +17,6 @@
     "removeComments": true,
     "types": ["node"]
   },
-  "include": ["src/server/**/*.ts", "src/shared/**/*.ts"],
-  "exclude": ["src/shared/api-client.ts", "src/shared/usePoll.ts", "src/shared/protect.ts"]
+  "include": ["src/server/**/*.ts", "src/shared/**/*.ts", "src/db/**/*.ts"],
+  "exclude": ["src/shared/api-client.ts", "src/shared/usePoll.ts", "src/shared/protect.ts", "src/db/drizzle.config.ts"]
 }

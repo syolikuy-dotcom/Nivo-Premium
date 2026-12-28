@@ -8,6 +8,7 @@ import * as deposits from './shop/deposits';
 import * as am from './shop/am';
 import * as monitor from './shop/monitor';
 import * as twofa from './auth/twofa';
+import { listBackupLogs } from './core/telegram-backup';
 import { config } from './core/config';
 import * as sec from './auth/security';
 import * as log from './core/logger';
@@ -102,7 +103,7 @@ const loaders: Loaders = {
     const u = ctx.req.user; if (!u) return toLogin(ctx);
     const [row, agg, recent, stats] = await Promise.all([
       db.one('SELECT created_at, last_login_at FROM users WHERE id = ?', [u.id]),
-      db.one("SELECT COALESCE(SUM(CASE WHEN status='success' THEN total END),0) AS spent, COALESCE(SUM(status='success'),0) AS ok, COALESCE(SUM(status='pending'),0) AS waiting FROM orders WHERE user_id = ?", [u.id]),
+      db.one("SELECT COALESCE(SUM(CASE WHEN status='success' THEN total ELSE 0 END),0) AS spent, COUNT(*) FILTER (WHERE status='success') AS ok, COUNT(*) FILTER (WHERE status='pending') AS waiting FROM orders WHERE user_id = ?", [u.id]),
       orders.listForUser(u.id, 5), siteStats(),
     ]);
     return { shell: 'app' as const, title: 'Dashboard', since: row!.created_at, lastLogin: row!.last_login_at, spent: Number(agg!.spent), ok: Number(agg!.ok), waiting: Number(agg!.waiting), recent, stats };
@@ -149,7 +150,7 @@ const loaders: Loaders = {
   async adminHome(ctx: GetServerSidePropsContext) {
     { const g = adminGuard(ctx); if (g) return g; }
     const [agg, attn, amReview, stats] = await Promise.all([
-      db.one("SELECT COALESCE(SUM(CASE WHEN status='success' THEN total END),0) AS revenue, COALESCE(SUM(status='success'),0) AS ok, COALESCE(SUM(status IN ('paid','processing')),0) AS inflight FROM orders"),
+      db.one("SELECT COALESCE(SUM(CASE WHEN status='success' THEN total ELSE 0 END),0) AS revenue, COUNT(*) FILTER (WHERE status='success') AS ok, COUNT(*) FILTER (WHERE status IN ('paid','processing')) AS inflight FROM orders"),
       db.query("SELECT o.order_no, o.product_name, o.total, o.status, o.fail_reason, o.attempts, o.created_at, u.username FROM orders o JOIN users u ON u.id = o.user_id WHERE o.status IN ('paid','processing') OR (o.status='failed' AND o.refunded_at IS NULL) ORDER BY o.id DESC LIMIT 20"),
       db.query("SELECT a.order_no, a.kind, a.email, a.total, a.status, a.fail_reason, a.created_at, u.username FROM am_orders a JOIN users u ON u.id = a.user_id WHERE a.status = 'review' ORDER BY a.id DESC LIMIT 20"),
       siteStats(),
@@ -160,13 +161,13 @@ const loaders: Loaders = {
   async adminProducts(ctx: GetServerSidePropsContext) {
     { const g = adminGuard(ctx); if (g) return g; }
     const q = str(ctx.query.q, 60);
-    const rows = await db.query(`SELECT id, slug, premku_id, name, category, description, image_url, cost, price, price_locked, stock, active FROM products ${q ? 'WHERE name LIKE ?' : ''} ORDER BY id DESC LIMIT 100`, q ? [`%${sec.escapeLike(q)}%`] : []);
+    const rows = await db.query(`SELECT id, slug, premku_id, name, category, description, image_url, cost, price, price_locked, stock, active FROM products ${q ? 'WHERE name ILIKE ?' : ''} ORDER BY id DESC LIMIT 100`, q ? [`%${sec.escapeLike(q)}%`] : []);
     return { shell: 'app' as const, title: 'Admin · Produk', admin: true as const, q, rows: rows.map((r: Row) => ({ ...r, cost: Number(r.cost), price: Number(r.price), price_locked: !!r.price_locked, active: !!r.active })) };
   },
   async adminUsers(ctx: GetServerSidePropsContext) {
     { const g = adminGuard(ctx); if (g) return g; }
     const q = str(ctx.query.q, 60); const like = `%${sec.escapeLike(q)}%`;
-    const rows = await db.query(`SELECT id, username, email, name, role, status, balance, last_login_at, created_at FROM users ${q ? 'WHERE username LIKE ? OR email LIKE ?' : ''} ORDER BY id DESC LIMIT 100`, q ? [like, like] : []);
+    const rows = await db.query(`SELECT id, username, email, name, role, status, balance, last_login_at, created_at FROM users ${q ? 'WHERE username ILIKE ? OR email ILIKE ?' : ''} ORDER BY id DESC LIMIT 100`, q ? [like, like] : []);
     return { shell: 'app' as const, title: 'Admin · Pengguna', admin: true as const, q, rows: rows.map((r: Row) => ({ ...r, balance: Number(r.balance) })) };
   },
   async adminOrders(ctx: GetServerSidePropsContext) {
@@ -178,7 +179,8 @@ const loaders: Loaders = {
   },
   async adminSettings(ctx: GetServerSidePropsContext, s: SiteSettings) {
     { const g = adminGuard(ctx); if (g) return g; }
-    return { shell: 'app' as const, title: 'Admin · Pengaturan', admin: true as const, s };
+    const backupLogs = await listBackupLogs(15);
+    return { shell: 'app' as const, title: 'Admin · Pengaturan', admin: true as const, s, telegram: { configured: config.telegram.enabled, intervalHours: config.telegram.intervalHours, logs: backupLogs } };
   },
 };
 

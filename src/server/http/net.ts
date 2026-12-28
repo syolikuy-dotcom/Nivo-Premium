@@ -89,7 +89,9 @@ function hostAllowed(hostIn: unknown, req: IncomingMessage): boolean {
   const host = String(hostIn || '').toLowerCase();
   if (!host) return false;
   if (config.allowedHosts.includes(host)) return true;
-  return host === String(req.headers.host || '').toLowerCase();
+  if (host === String(req.headers.host || '').toLowerCase()) return true;
+  const xfh = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
+  return Boolean(xfh && host === xfh);
 }
 
 /**

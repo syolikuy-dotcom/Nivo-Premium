@@ -67,6 +67,7 @@ function sync(): Promise<{ count: number }> {
   return st.inflight;
 }
 async function ensureFresh() {
+  if (!config.premku.apiKey) return;
   if (Date.now() - st.lastSync < 45000) return;
   const any = await db.one('SELECT id FROM products LIMIT 1');
   const p = sync().catch((e) => { log.warn('sinkron produk gagal', { msg: e.message }); st.lastSync = Date.now() - 30000; });
@@ -81,7 +82,7 @@ async function repriceAll() {
 
 async function list({ q = '', category = '', min = 0, max = 0, sort = 'new', page = 1, limit = 24 } = {}) {
   const where = ['active = 1']; const args = [];
-  if (q) { where.push('name LIKE ?'); args.push(`%${sec.escapeLike(q.slice(0, 60))}%`); }
+  if (q) { where.push('name ILIKE ?'); args.push(`%${sec.escapeLike(q.slice(0, 60))}%`); }
   if (category) { where.push('category = ?'); args.push(category.slice(0, 60)); }
   if (min > 0) { where.push('price >= ?'); args.push(min); }
   if (max > 0) { where.push('price <= ?'); args.push(max); }

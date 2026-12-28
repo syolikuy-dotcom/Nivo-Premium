@@ -100,7 +100,7 @@ async function raise(a: Alert): Promise<void> {
     const d = await deliver(a.subject, a.body);
     const sentAt = d === 'failed' ? null : new Date();
     await db.query(
-      "INSERT INTO alert_state (k, state, fingerprint, last_sent_at, detail, since) VALUES (?, 'firing', ?, ?, ?, ?) ON DUPLICATE KEY UPDATE state = 'firing', fingerprint = VALUES(fingerprint), last_sent_at = VALUES(last_sent_at), detail = VALUES(detail), since = IF(?, since, VALUES(since))",
+      "INSERT INTO alert_state (k, state, fingerprint, last_sent_at, detail, since, updated_at) VALUES (?, 'firing', ?, ?, ?, ?, NOW()) ON CONFLICT (k) DO UPDATE SET state = 'firing', fingerprint = EXCLUDED.fingerprint, last_sent_at = EXCLUDED.last_sent_at, detail = EXCLUDED.detail, since = CASE WHEN ? = 1 THEN alert_state.since ELSE EXCLUDED.since END, updated_at = NOW()",
       [a.key, a.fingerprint, sentAt, a.detail.slice(0, 250), new Date(), was ? 1 : 0]);
   } else if (was) {
     await deliver(a.recovered.subject, a.recovered.body, 'info');
