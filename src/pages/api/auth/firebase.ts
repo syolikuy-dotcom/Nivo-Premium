@@ -44,6 +44,8 @@ export default route({ method: 'POST', csrf: false, limits: [lim.login] }, async
   if (decoded.email_verified !== true) throw new AppError(403, 'email_unverified', 'Email Google belum terverifikasi.');
   const name = String(decoded.name || email.split('@')[0] || 'Pengguna').slice(0, 80);
 
+  const ownerEmail = (process.env.INITIAL_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'saominaja@gmail.com').trim().toLowerCase();
+
   let user = await db.one<{ id: number; uid: string | null; username: string; email: string; name: string; role: string; status: string; balance: number; totp_enabled: number }>(
     'SELECT id, uid, username, email, name, role, status, balance, totp_enabled FROM users WHERE uid = ? OR email = ? LIMIT 1',
     [uid, email],
@@ -54,24 +56,30 @@ export default route({ method: 'POST', csrf: false, limits: [lim.login] }, async
     if (user.uid && user.uid !== uid) {
       throw new AppError(409, 'account_conflict', 'Email ini sudah terhubung dengan akun lain.');
     }
-    await db.query('UPDATE users SET uid = COALESCE(uid, ?), last_login_at = NOW(), updated_at = NOW() WHERE id = ?', [uid, user.id]);
+    const existingAdmin = user.role === 'admin' ? user : await db.one<{ id: number }>("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+    const nextRole = !existingAdmin && email === ownerEmail ? 'admin' : user.role;
+    await db.query('UPDATE users SET uid = COALESCE(uid, ?), role = ?, last_login_at = NOW(), updated_at = NOW() WHERE id = ?', [uid, nextRole, user.id]);
+    user = { ...user, role: nextRole };
   } else {
     const username = makeUsername(email, uid);
     const randomPw = await sec.hashPassword(`${sec.randomToken(32)}Aa1`);
-    // Atomic upsert on uid avoids concurrent insert races; new accounts always receive least-privilege 'user' role.
-    const ins = await db.query<{ affectedRows: number; insertId: number }>(
-      `INSERT INTO users (uid, username, email, name, password_hash, role, status, balance, last_login_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'user', 'active', 0, NOW(), NOW())
-       ON CONFLICT (uid) DO UPDATE SET name = EXCLUDED.name, last_login_at = NOW(), updated_at = NOW()`,
-      [uid, username, email, name, randomPw],
-    );
-    const found = await db.one<{ id: number; uid: string | null; username: string; email: string; name: string; role: string; status: string; balance: number; totp_enabled: number }>(
-      'SELECT id, uid, username, email, name, role, status, balance, totp_enabled FROM users WHERE uid = ? LIMIT 1',
-      [uid],
-    );
-    if (!found && !ins.insertId) throw new AppError(500, 'server_error', 'Gagal menyimpan data pengguna.');
-    if (!found) throw new AppError(500, 'server_error', 'Gagal menyimpan data pengguna.');
-    user = found;
+    // Atomic check inside transaction ensures only the verified owner email gets initial admin when none exists.
+    user = await db.tx(async (t) => {
+      const hasAdmin = await t.one<{ id: number }>("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+      const role = !hasAdmin && email === ownerEmail ? 'admin' : 'user';
+      await t.query(
+        `INSERT INTO users (uid, username, email, name, password_hash, role, status, balance, last_login_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'active', 0, NOW(), NOW())
+         ON CONFLICT (uid) DO UPDATE SET name = EXCLUDED.name, last_login_at = NOW(), updated_at = NOW()`,
+        [uid, username, email, name, randomPw, role],
+      );
+      const found = await t.one<{ id: number; uid: string | null; username: string; email: string; name: string; role: string; status: string; balance: number; totp_enabled: number }>(
+        'SELECT id, uid, username, email, name, role, status, balance, totp_enabled FROM users WHERE uid = ? LIMIT 1',
+        [uid],
+      );
+      if (!found) throw new AppError(500, 'server_error', 'Gagal menyimpan data pengguna.');
+      return found;
+    });
   }
 
   await auth.startSession(req, res, user.id, user.role);
